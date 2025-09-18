@@ -1,13 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hostel Food Tracker</title>
-    <!-- Bootstrap CSS for styling -->
+    <!-- Bootstrap CSS for layout utilities -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Google Fonts for Comic Neue -->
-    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts for Poppins and Comic Neue -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
     <!-- Firebase SDKs (Compat versions) -->
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
@@ -15,94 +16,146 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         body {
-            background: linear-gradient(135deg, #66d9ef, #f7b731);
-            font-family: 'Comic Neue', cursive;
-            color: #2c3e50;
+            background: linear-gradient(135deg, #f8e1e9, #e0f7fa);
+            font-family: 'Poppins', sans-serif;
+            color: #333;
             padding: 20px;
             margin: 0;
             overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+        /* Background particles animation */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.5)"/></svg>') repeat;
+            animation: floatParticles 20s linear infinite;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        @keyframes floatParticles {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
         }
         .container {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
             padding: 30px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            max-width: 1000px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+            max-width: 1100px;
             margin: auto;
+            border: 1px solid rgba(255, 255, 255, 0.5);
         }
         h1 {
-            color: #e74c3c;
-            text-shadow: 2px 2px #f1c40f;
-            font-size: 2.8rem;
+            font-family: 'Comic Neue', cursive;
+            color: #ff6f61;
+            text-shadow: 0 0 8px rgba(255, 111, 97, 0.5);
+            font-size: 3rem;
             text-align: center;
-            margin-bottom: 30px;
-            animation: bounce 2.5s infinite;
+            margin-bottom: 40px;
+            animation: softGlow 2s ease-in-out infinite;
         }
         h2 {
-            color: #3498db;
+            color: #40c4ff;
             font-size: 1.8rem;
             text-align: center;
             margin-bottom: 20px;
+            text-shadow: 0 0 4px rgba(64, 196, 255, 0.4);
         }
         .section {
             margin-bottom: 40px;
-            border: 3px solid #f1c40f;
-            border-radius: 20px;
+            border: 2px solid #ff6f61;
+            border-radius: 15px;
             padding: 25px;
-            background: rgba(236, 240, 241, 0.8);
+            background: rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        /* Wave divider for sections */
+        .section::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113.64,31.08,1200,53.74V0H0Z" fill="rgba(255,111,97,0.3)"/></svg>') no-repeat bottom;
+            background-size: cover;
         }
         .form-control, .form-select {
-            border: 2px solid #3498db;
-            border-radius: 12px;
-            background: #ecf0f1;
+            border: 2px solid #40c4ff;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.4);
+            color: #333;
             font-size: 1.1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #ff6f61;
+            box-shadow: 0 0 6px rgba(255, 111, 97, 0.5);
+            background: rgba(255, 255, 255, 0.5);
         }
         .btn-primary {
-            background: #e74c3c;
+            background: #ff6f61;
             border: none;
-            border-radius: 12px;
+            border-radius: 10px;
             font-size: 1.2rem;
             padding: 12px 25px;
-            transition: transform 0.3s, background 0.3s;
+            box-shadow: 0 0 8px rgba(255, 111, 97, 0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
         }
         .btn-primary:hover {
             transform: scale(1.05);
-            background: #c0392b;
+            box-shadow: 0 0 12px rgba(255, 111, 97, 0.8);
         }
         .btn-danger {
-            background: #e74c3c;
+            background: #ef5350;
             border-radius: 10px;
+            box-shadow: 0 0 6px rgba(239, 83, 80, 0.5);
         }
         .btn-danger:hover {
-            background: #c0392b;
+            background: #d32f2f;
+            box-shadow: 0 0 10px rgba(239, 83, 80, 0.8);
         }
         .btn-success {
-            background: #2ecc71;
-            border-radius: 12px;
+            background: #26a69a;
+            border-radius: 10px;
+            box-shadow: 0 0 6px rgba(38, 166, 154, 0.5);
         }
         .btn-success:hover {
-            background: #27ae60;
+            background: #00897b;
+            box-shadow: 0 0 10px rgba(38, 166, 154, 0.8);
         }
         .btn-info {
-            background: #3498db;
-            border-radius: 12px;
+            background: #40c4ff;
+            border-radius: 10px;
+            box-shadow: 0 0 6px rgba(64, 196, 255, 0.5);
         }
         .btn-info:hover {
-            background: #2980b9;
+            background: #29b6f6;
+            box-shadow: 0 0 10px rgba(64, 196, 255, 0.8);
         }
         .btn-warning {
-            background: #f1c40f;
-            color: #2c3e50;
-            border-radius: 12px;
+            background: #ffd740;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 0 6px rgba(255, 215, 64, 0.5);
         }
         .btn-warning:hover {
-            background: #d4ac0d;
+            background: #ffca28;
+            box-shadow: 0 0 10px rgba(255, 215, 64, 0.8);
         }
         .btn-toggle {
             position: fixed;
             top: 20px;
             left: 20px;
-            background: #3498db;
+            background: #ff6f61;
             color: white;
             border-radius: 50%;
             width: 50px;
@@ -113,52 +166,97 @@
             font-size: 1.5rem;
             cursor: pointer;
             z-index: 1000;
-            transition: transform 0.3s;
+            box-shadow: 0 0 8px rgba(255, 111, 97, 0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
         }
         .btn-toggle:hover {
             transform: scale(1.1);
+            box-shadow: 0 0 12px rgba(255, 111, 97, 0.8);
         }
         .table {
-            background: #fff;
+            background: rgba(255, 255, 255, 0.9);
             border-radius: 15px;
             overflow: hidden;
+            color: #333;
         }
         .table th {
-            background: #3498db;
+            background: #ff6f61;
             color: white;
             text-align: center;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
         }
         .table td {
             vertical-align: middle;
-            word-wrap: break-word; /* Ensure long names wrap */
-            max-width: 150px; /* Limit width for names to prevent overflow */
+            word-wrap: break-word;
+            max-width: 150px;
+        }
+        .table-striped tbody tr:nth-of-type(odd) {
+            background: rgba(255, 255, 255, 0.7);
+        }
+        .table-striped tbody tr:hover {
+            background: rgba(64, 196, 255, 0.2);
+        }
+        #entriesTableContainer {
+            max-height: 230px; /* Approx height for 4 entries */
+            overflow-y: auto;
         }
         #billOutput {
             display: none;
-            background: #ecf0f1;
-            border: 3px dashed #e74c3c;
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 3px dashed #ff6f61;
+            border-radius: 15px;
         }
         .card {
             border: none;
             background: transparent;
         }
         .card-title {
-            color: #e74c3c;
+            color: #ff6f61;
             font-size: 1.8rem;
+            text-shadow: 0 0 4px rgba(255, 111, 97, 0.4);
         }
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 15px;
+            background: linear-gradient(90deg, #ff6f61, #40c4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+            position: relative;
+            animation: sparkle 4s infinite;
+        }
+        .footer::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6f61, #40c4ff);
+            transform: translateX(-50%);
+            box-shadow: 0 0 6px rgba(255, 111, 97, 0.5);
+        }
+        @keyframes softGlow {
+            0%, 100% { text-shadow: 0 0 8px rgba(255, 111, 97, 0.5), 0 0 16px rgba(255, 111, 97, 0.3); }
+            50% { text-shadow: 0 0 12px rgba(255, 111, 97, 0.7), 0 0 20px rgba(255, 111, 97, 0.5); }
+        }
+        @keyframes sparkle {
+            0%, 100% { text-shadow: 0 0 6px rgba(255, 255, 255, 0.5); }
+            50% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 15px rgba(255, 111, 97, 0.4); }
         }
         /* Hostel Vibes */
         .hostel-vibes::before {
             content: "🏠 Yo, Track the Mess Munchies, Homies! 🍲";
             display: block;
             text-align: center;
+            font-family: 'Comic Neue', cursive;
             font-size: 1.5rem;
-            color: #f1c40f;
-            text-shadow: 1px 1px #e74c3c;
+            color: #ffd740;
+            text-shadow: 0 0 6px rgba(255, 215, 64, 0.5);
             margin-bottom: 20px;
         }
         .section::after {
@@ -166,7 +264,8 @@
             display: block;
             text-align: center;
             font-size: 1.2rem;
-            color: #3498db;
+            color: #40c4ff;
+            text-shadow: 0 0 4px rgba(64, 196, 255, 0.4);
             margin-top: 20px;
         }
         .sidebar {
@@ -175,15 +274,20 @@
             left: -300px;
             width: 300px;
             height: 100%;
-            background: rgba(236, 240, 241, 0.95);
-            border-right: 3px solid #f1c40f;
+            background: rgba(255, 255, 255, 0.9);
+            border-right: 3px solid #ff6f61;
             padding: 20px;
             transition: left 0.3s ease-in-out;
             z-index: 999;
             overflow-y: auto;
+            box-shadow: 0 0 12px rgba(255, 111, 97, 0.4);
         }
         .sidebar.active {
             left: 0;
+        }
+        .sidebar h2 {
+            color: #ff6f61;
+            text-shadow: 0 0 4px rgba(255, 111, 97, 0.4);
         }
         .sidebar ul {
             list-style-type: none;
@@ -192,10 +296,15 @@
         .sidebar li {
             margin-bottom: 15px;
             font-size: 1.1rem;
-            color: #2c3e50;
+            color: #333;
+            transition: color 0.3s;
+        }
+        .sidebar li:hover {
+            color: #40c4ff;
         }
         .sidebar button {
             margin-left: 10px;
+            box-shadow: 0 0 6px rgba(64, 196, 255, 0.5);
         }
         @media print {
             body * {
@@ -211,8 +320,12 @@
                 width: 100%;
                 background: white;
                 border: none;
+                color: #000;
             }
             .btn-warning, .btn-secondary, #downloadPDF {
+                display: none;
+            }
+            .footer {
                 display: none;
             }
         }
@@ -220,6 +333,31 @@
             .sidebar {
                 width: 250px;
                 left: -250px;
+            }
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            h2 {
+                font-size: 1.5rem;
+            }
+            .btn-primary, .btn-success, .btn-info, .btn-warning {
+                font-size: 1rem;
+                padding: 10px 20px;
+            }
+            .footer {
+                font-size: 1rem;
+            }
+            #entriesTableContainer {
+                max-height: 200px; /* Smaller height for mobile */
+            }
+            .hostel-vibes::before {
+                font-size: 1.2rem;
+            }
+            .section::after {
+                font-size: 1rem;
             }
         }
     </style>
@@ -280,7 +418,7 @@
                     <option value="">All Homies</option>
                 </select>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive" id="entriesTableContainer">
                 <table class="table table-striped" id="entriesTable">
                     <thead>
                         <tr>
@@ -336,6 +474,8 @@
             </div>
         </div>
     </div>
+
+    <footer class="footer">© 2025 Created by Agarpara</footer>
 
     <script>
         // Firebase Configuration (inline for simplicity)
@@ -499,7 +639,6 @@
                 snapshot.forEach(doc => {
                     histories.push({ id: doc.id, ...doc.data() });
                 });
-                // Sort by paidDate descending
                 histories.sort((a, b) => new Date(b.paidDate) - new Date(a.paidDate));
                 histories.forEach(history => {
                     const li = document.createElement('li');
@@ -550,7 +689,7 @@
         // Add Download PDF Button
         function addDownloadButton(data) {
             let downloadBtn = document.getElementById('downloadPDF');
-            if (downloadBtn) downloadBtn.remove(); // Remove existing if any
+            if (downloadBtn) downloadBtn.remove();
             downloadBtn = document.createElement('button');
             downloadBtn.id = 'downloadPDF';
             downloadBtn.className = 'btn btn-primary mt-2';
@@ -574,7 +713,7 @@
             data.entries.forEach(entry => {
                 doc.text(`${entry.date} | ${entry.day} | ${entry.meal} | ${entry.item} | ₹${entry.price.toFixed(2)}`, 10, y);
                 y += 10;
-                if (y > 280) { // New page if too long
+                if (y > 280) {
                     doc.addPage();
                     y = 20;
                 }
@@ -627,7 +766,6 @@
                         document.getElementById('totalAmount').textContent = total.toFixed(2);
                         document.getElementById('billOutput').style.display = 'block';
                         document.getElementById('markPaid').style.display = 'none';
-                        // Remove download button for 'all'
                         const downloadBtn = document.getElementById('downloadPDF');
                         if (downloadBtn) downloadBtn.remove();
                     }).catch(err => {
@@ -663,7 +801,6 @@
                         document.getElementById('billOutput').style.display = 'block';
                         document.getElementById('markPaid').style.display = 'block';
                         document.getElementById('markPaid').onclick = () => markAsPaid(billName);
-                        // Add download for current single bill
                         addDownloadButton({ name: billName, entries, total });
                     }).catch(err => {
                         console.error('Error generating bill:', err);
@@ -718,5 +855,3 @@
     </script>
 </body>
 </html>
-
-

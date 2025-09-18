@@ -6,134 +6,236 @@
     <title>Hostel Food Tracker</title>
     <!-- Bootstrap CSS for styling -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts for Comic Neue -->
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
     <!-- Firebase SDKs (Compat versions) -->
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    <!-- jsPDF for PDF download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         body {
-            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            background: linear-gradient(135deg, #66d9ef, #f7b731);
             font-family: 'Comic Neue', cursive;
-            color: #333;
+            color: #2c3e50;
             padding: 20px;
+            margin: 0;
+            overflow-x: hidden;
         }
         .container {
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
             padding: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            margin: auto;
         }
         h1 {
-            color: #ff4b2b;
-            text-shadow: 2px 2px #ffd700;
-            font-size: 3rem;
+            color: #e74c3c;
+            text-shadow: 2px 2px #f1c40f;
+            font-size: 2.8rem;
             text-align: center;
             margin-bottom: 30px;
-            animation: bounce 2s infinite;
+            animation: bounce 2.5s infinite;
         }
         h2 {
-            color: #ff6f61;
-            font-size: 2rem;
+            color: #3498db;
+            font-size: 1.8rem;
             text-align: center;
             margin-bottom: 20px;
         }
         .section {
             margin-bottom: 40px;
-            border: 2px solid #ffd700;
-            border-radius: 15px;
-            padding: 20px;
-            background: rgba(255, 245, 224, 0.7);
+            border: 3px solid #f1c40f;
+            border-radius: 20px;
+            padding: 25px;
+            background: rgba(236, 240, 241, 0.8);
         }
         .form-control, .form-select {
-            border: 2px solid #ff6f61;
-            border-radius: 10px;
-            background: #fff3e0;
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            background: #ecf0f1;
             font-size: 1.1rem;
         }
         .btn-primary {
-            background: #ff4b2b;
+            background: #e74c3c;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 1.2rem;
-            padding: 10px 20px;
-            transition: transform 0.2s;
+            padding: 12px 25px;
+            transition: transform 0.3s, background 0.3s;
         }
         .btn-primary:hover {
-            transform: scale(1.1);
-            background: #e43a1a;
+            transform: scale(1.05);
+            background: #c0392b;
         }
         .btn-danger {
-            background: #dc3545;
-            border-radius: 8px;
+            background: #e74c3c;
+            border-radius: 10px;
         }
         .btn-danger:hover {
-            background: #c82333;
+            background: #c0392b;
         }
         .btn-success {
-            background: #28a745;
-            border-radius: 10px;
+            background: #2ecc71;
+            border-radius: 12px;
         }
         .btn-success:hover {
-            background: #218838;
+            background: #27ae60;
         }
         .btn-info {
-            background: #17a2b8;
-            border-radius: 10px;
+            background: #3498db;
+            border-radius: 12px;
         }
         .btn-info:hover {
-            background: #117a8b;
+            background: #2980b9;
+        }
+        .btn-warning {
+            background: #f1c40f;
+            color: #2c3e50;
+            border-radius: 12px;
+        }
+        .btn-warning:hover {
+            background: #d4ac0d;
+        }
+        .btn-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+        .btn-toggle:hover {
+            transform: scale(1.1);
         }
         .table {
             background: #fff;
-            border-radius: 10px;
+            border-radius: 15px;
             overflow: hidden;
         }
         .table th {
-            background: #ff6f61;
+            background: #3498db;
             color: white;
             text-align: center;
         }
         .table td {
             vertical-align: middle;
+            word-wrap: break-word; /* Ensure long names wrap */
+            max-width: 150px; /* Limit width for names to prevent overflow */
         }
         #billOutput {
             display: none;
-            background: #fef7e0;
-            border: 2px dashed #ff4b2b;
-            border-radius: 15px;
+            background: #ecf0f1;
+            border: 3px dashed #e74c3c;
+            border-radius: 20px;
         }
         .card {
             border: none;
             background: transparent;
         }
         .card-title {
-            color: #ff4b2b;
+            color: #e74c3c;
             font-size: 1.8rem;
         }
         @keyframes bounce {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+            50% { transform: translateY(-8px); }
         }
         /* Hostel Vibes */
         .hostel-vibes::before {
-            content: "🏠 Yo, Let's Track Our Mess Food, Homies! 🍛";
+            content: "🏠 Yo, Track the Mess Munchies, Homies! 🍲";
             display: block;
             text-align: center;
             font-size: 1.5rem;
-            color: #ffd700;
-            text-shadow: 1px 1px #ff4b2b;
+            color: #f1c40f;
+            text-shadow: 1px 1px #e74c3c;
             margin-bottom: 20px;
         }
         .section::after {
-            content: "Chill Vibes Only, Yaar! 😎";
+            content: "Good Vibes, Tasty Bites, Yaar! 😎";
             display: block;
             text-align: center;
             font-size: 1.2rem;
-            color: #ff6f61;
+            color: #3498db;
             margin-top: 20px;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: rgba(236, 240, 241, 0.95);
+            border-right: 3px solid #f1c40f;
+            padding: 20px;
+            transition: left 0.3s ease-in-out;
+            z-index: 999;
+            overflow-y: auto;
+        }
+        .sidebar.active {
+            left: 0;
+        }
+        .sidebar ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .sidebar li {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+        .sidebar button {
+            margin-left: 10px;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #billOutput, #billOutput * {
+                visibility: visible;
+            }
+            #billOutput {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                border: none;
+            }
+            .btn-warning, .btn-secondary, #downloadPDF {
+                display: none;
+            }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+                left: -250px;
+            }
         }
     </style>
 </head>
 <body>
+    <!-- Toggle Sidebar Button -->
+    <div class="btn-toggle" id="toggleSidebar">☰</div>
+    
+    <!-- Stats Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <h2>Top Eaters Leaderboard 🏆</h2>
+        <ul id="statsList"></ul>
+        <h2>Paid History 📜</h2>
+        <ul id="historyList"></ul>
+    </div>
+
     <div class="container hostel-vibes">
         <h1>Hostel Food Tracker</h1>
         
@@ -158,6 +260,10 @@
                     </select>
                 </div>
                 <div class="mb-3">
+                    <label for="item" class="form-label">What Grub You Had?</label>
+                    <input type="text" class="form-control" id="item" placeholder="E.g., Biryani, yaar" required>
+                </div>
+                <div class="mb-3">
                     <label for="price" class="form-label">How Much Cash for the Dish?</label>
                     <input type="number" class="form-control" id="price" placeholder="Enter price, bro" required min="0" step="0.01">
                 </div>
@@ -174,19 +280,22 @@
                     <option value="">All Homies</option>
                 </select>
             </div>
-            <table class="table table-striped" id="entriesTable">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Date</th>
-                        <th>Day</th>
-                        <th>Meal</th>
-                        <th>Price</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-striped" id="entriesTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Date</th>
+                            <th>Day</th>
+                            <th>Meal</th>
+                            <th>Item</th>
+                            <th>Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
             <button class="btn btn-info" id="refreshData">Reload the Vibe</button>
         </div>
         
@@ -195,9 +304,10 @@
             <h2>Generate Bill, Boss!</h2>
             <form id="billForm">
                 <div class="mb-3">
-                    <label for="billName" class="form-label">Who's Paying Up?</label>
+                    <label for="billName" class="form-label">Who's Paying Up? (Or All)</label>
                     <select class="form-select" id="billName" required>
                         <option value="">Pick a Homie</option>
+                        <option value="all">All Homies</option>
                     </select>
                 </div>
                 <button type="submit" class="btn btn-success">Show Me the Bill</button>
@@ -205,26 +315,30 @@
             <div id="billOutput" class="mt-4 card">
                 <div class="card-body">
                     <h5 class="card-title">Bill for <span id="billForName"></span></h5>
-                    <table class="table table-bordered" id="billTable">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Day</th>
-                                <th>Meal</th>
-                                <th>Price</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="billTable">
+                            <thead id="billTableHead">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Day</th>
+                                    <th>Meal</th>
+                                    <th>Item</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
                     <h5>Total: <span id="totalAmount"></span></h5>
                     <button class="btn btn-secondary" onclick="window.print()">Print the Bill, Yo!</button>
+                    <button class="btn btn-warning mt-2" id="markPaid">Mark as Paid & Reset</button>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        // Firebase Configuration
+        // Firebase Configuration (inline for simplicity)
         const firebaseConfig = {
             apiKey: "AIzaSyBjXMO0BIytLzZ23ObtPzVoF1Toomf6AX4",
             authDomain: "hello-world-gemini-452416.firebaseapp.com",
@@ -239,6 +353,12 @@
         const app = firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
+        // Toggle Sidebar
+        document.getElementById('toggleSidebar').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        });
+
         // Helper function to get day from date
         function getDayFromDate(dateStr) {
             const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -251,7 +371,7 @@
             const filterNameSelect = document.getElementById('filterName');
             const billNameSelect = document.getElementById('billName');
             filterNameSelect.innerHTML = '<option value="">All Homies</option>';
-            billNameSelect.innerHTML = '<option value="">Pick a Homie</option>';
+            billNameSelect.innerHTML = '<option value="">Pick a Homie</option><option value="all">All Homies</option>';
             db.collection('meals').get().then(snapshot => {
                 const names = new Set();
                 snapshot.forEach(doc => {
@@ -276,16 +396,19 @@
             const name = document.getElementById('name').value.trim();
             const date = document.getElementById('date').value;
             const meal = document.getElementById('meal').value;
+            const item = document.getElementById('item').value.trim();
             const price = parseFloat(document.getElementById('price').value);
             const day = getDayFromDate(date);
 
-            if (name && date && meal && price >= 0) {
-                db.collection('meals').add({ name, date, day, meal, price })
+            if (name && date && meal && item && price >= 0) {
+                db.collection('meals').add({ name, date, day, meal, item, price })
                     .then(() => {
                         alert('Grub added to the log, bro!');
                         document.getElementById('addForm').reset();
                         loadEntries();
                         populateNameDropdowns();
+                        loadStats();
+                        loadHistory();
                     })
                     .catch(err => console.error('Error adding entry:', err));
             }
@@ -299,6 +422,8 @@
                         alert('Grub deleted, homie!');
                         loadEntries();
                         populateNameDropdowns();
+                        loadStats();
+                        loadHistory();
                     })
                     .catch(err => console.error('Error deleting entry:', err));
             }
@@ -318,7 +443,6 @@
                 snapshot.forEach(doc => {
                     entries.push({ id: doc.id, ...doc.data() });
                 });
-                // Sort by name
                 entries.sort((a, b) => a.name.localeCompare(b.name));
                 entries.forEach(entry => {
                     const tr = document.createElement('tr');
@@ -327,18 +451,144 @@
                         <td>${entry.date}</td>
                         <td>${entry.day}</td>
                         <td>${entry.meal}</td>
+                        <td>${entry.item}</td>
                         <td>${entry.price.toFixed(2)}</td>
                         <td><button class="btn btn-danger btn-sm" onclick="deleteEntry('${entry.id}')">Delete</button></td>
                     `;
                     tbody.appendChild(tr);
                 });
-            }).catch(err => console.error('Error loading entries:', err));
+            }).catch(err => {
+                console.error('Error loading entries:', err);
+                alert('Oops, error loading entries! Check console for details.');
+            });
+        }
+
+        // Load Stats (Top Eaters)
+        function loadStats() {
+            const statsList = document.getElementById('statsList');
+            statsList.innerHTML = '';
+            db.collection('meals').get().then(snapshot => {
+                const totals = {};
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (!totals[data.name]) {
+                        totals[data.name] = 0;
+                    }
+                    totals[data.name] += data.price;
+                });
+                const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+                sorted.forEach(([name, total]) => {
+                    const li = document.createElement('li');
+                    li.textContent = `${name}: ₹${total.toFixed(2)}`;
+                    statsList.appendChild(li);
+                });
+                if (sorted.length === 0) {
+                    const li = document.createElement('li');
+                    li.textContent = 'No grubs yet, homies!';
+                    statsList.appendChild(li);
+                }
+            }).catch(err => console.error('Error loading stats:', err));
+        }
+
+        // Load Paid History in Sidebar
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            db.collection('paid_history').get().then(snapshot => {
+                let histories = [];
+                snapshot.forEach(doc => {
+                    histories.push({ id: doc.id, ...doc.data() });
+                });
+                // Sort by paidDate descending
+                histories.sort((a, b) => new Date(b.paidDate) - new Date(a.paidDate));
+                histories.forEach(history => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `${history.name}: ₹${history.total.toFixed(2)} paid on ${history.paidDate.split('T')[0]} <button class="btn btn-secondary btn-sm" onclick="viewHistory('${history.id}')">View & Print</button>`;
+                    historyList.appendChild(li);
+                });
+                if (histories.length === 0) {
+                    const li = document.createElement('li');
+                    li.textContent = 'No paid bills yet, homies!';
+                    historyList.appendChild(li);
+                }
+            }).catch(err => console.error('Error loading history:', err));
+        }
+
+        // View Historical Bill
+        function viewHistory(docId) {
+            db.collection('paid_history').doc(docId).get().then(doc => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('billForName').textContent = `${data.name} (Historical)`;
+                    const tbody = document.querySelector('#billTable tbody');
+                    tbody.innerHTML = '';
+                    const thead = document.querySelector('#billTableHead tr');
+                    thead.innerHTML = '<th>Date</th><th>Day</th><th>Meal</th><th>Item</th><th>Price</th>';
+                    data.entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    data.entries.forEach(entry => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${entry.date}</td>
+                            <td>${entry.day}</td>
+                            <td>${entry.meal}</td>
+                            <td>${entry.item}</td>
+                            <td>${entry.price.toFixed(2)}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                    document.getElementById('totalAmount').textContent = data.total.toFixed(2);
+                    document.getElementById('billOutput').style.display = 'block';
+                    document.getElementById('markPaid').style.display = 'none';
+                    addDownloadButton(data);
+                }
+            }).catch(err => {
+                console.error('Error viewing history:', err);
+                alert('Oops, error loading history bill! Check console.');
+            });
+        }
+
+        // Add Download PDF Button
+        function addDownloadButton(data) {
+            let downloadBtn = document.getElementById('downloadPDF');
+            if (downloadBtn) downloadBtn.remove(); // Remove existing if any
+            downloadBtn = document.createElement('button');
+            downloadBtn.id = 'downloadPDF';
+            downloadBtn.className = 'btn btn-primary mt-2';
+            downloadBtn.textContent = 'Download PDF';
+            document.querySelector('#billOutput .card-body').appendChild(downloadBtn);
+            downloadBtn.onclick = () => generatePDF(data);
+        }
+
+        // Generate PDF
+        function generatePDF(data) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text(`Bill for ${data.name}${data.paidDate ? ' (Historical)' : ''}`, 10, 10);
+            doc.text(`Total: ₹${data.total.toFixed(2)}`, 10, 20);
+            if (data.paidDate) {
+                doc.text(`Paid on: ${data.paidDate.split('T')[0]}`, 10, 30);
+            }
+            let y = data.paidDate ? 40 : 30;
+            doc.text('Date | Day | Meal | Item | Price', 10, y);
+            y += 10;
+            data.entries.forEach(entry => {
+                doc.text(`${entry.date} | ${entry.day} | ${entry.meal} | ${entry.item} | ₹${entry.price.toFixed(2)}`, 10, y);
+                y += 10;
+                if (y > 280) { // New page if too long
+                    doc.addPage();
+                    y = 20;
+                }
+            });
+            const filename = `${data.name}_bill${data.paidDate ? '_' + data.paidDate.split('T')[0] : '_current'}.pdf`;
+            doc.save(filename);
         }
 
         // Refresh Button
         document.getElementById('refreshData').addEventListener('click', () => {
             loadEntries();
             populateNameDropdowns();
+            loadStats();
+            loadHistory();
         });
 
         // Filter by Name
@@ -350,37 +600,121 @@
             const billName = document.getElementById('billName').value;
             if (billName) {
                 const tbody = document.querySelector('#billTable tbody');
+                const thead = document.querySelector('#billTableHead tr');
                 tbody.innerHTML = '';
                 let total = 0;
-                db.collection('meals').where('name', '==', billName).get().then(snapshot => {
-                    let entries = [];
-                    snapshot.forEach(doc => {
-                        const data = doc.data();
-                        entries.push(data);
-                        total += data.price;
+                document.getElementById('billForName').textContent = billName === 'all' ? 'All Homies' : billName;
+                if (billName === 'all') {
+                    thead.innerHTML = '<th>Name</th><th>Total Price</th>';
+                    db.collection('meals').get().then(snapshot => {
+                        const totals = {};
+                        snapshot.forEach(doc => {
+                            const data = doc.data();
+                            if (!totals[data.name]) {
+                                totals[data.name] = 0;
+                            }
+                            totals[data.name] += data.price;
+                        });
+                        Object.entries(totals).forEach(([name, nameTotal]) => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${name}</td>
+                                <td>${nameTotal.toFixed(2)}</td>
+                            `;
+                            tbody.appendChild(tr);
+                            total += nameTotal;
+                        });
+                        document.getElementById('totalAmount').textContent = total.toFixed(2);
+                        document.getElementById('billOutput').style.display = 'block';
+                        document.getElementById('markPaid').style.display = 'none';
+                        // Remove download button for 'all'
+                        const downloadBtn = document.getElementById('downloadPDF');
+                        if (downloadBtn) downloadBtn.remove();
+                    }).catch(err => {
+                        console.error('Error generating bill for all:', err);
+                        alert('Oops, error generating bill for all! Check console.');
                     });
-                    // Sort entries by date for bill
-                    entries.sort((a, b) => new Date(a.date) - new Date(b.date));
-                    entries.forEach(entry => {
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td>${entry.date}</td>
-                            <td>${entry.day}</td>
-                            <td>${entry.meal}</td>
-                            <td>${entry.price.toFixed(2)}</td>
-                        `;
-                        tbody.appendChild(tr);
+                } else {
+                    thead.innerHTML = '<th>Date</th><th>Day</th><th>Meal</th><th>Item</th><th>Price</th>';
+                    db.collection('meals').where('name', '==', billName).get().then(snapshot => {
+                        let entries = [];
+                        snapshot.forEach(doc => {
+                            const data = doc.data();
+                            entries.push(data);
+                            total += data.price;
+                        });
+                        if (entries.length === 0) {
+                            alert('No entries found for this homie!');
+                            return;
+                        }
+                        entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+                        entries.forEach(entry => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${entry.date}</td>
+                                <td>${entry.day}</td>
+                                <td>${entry.meal}</td>
+                                <td>${entry.item}</td>
+                                <td>${entry.price.toFixed(2)}</td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                        document.getElementById('totalAmount').textContent = total.toFixed(2);
+                        document.getElementById('billOutput').style.display = 'block';
+                        document.getElementById('markPaid').style.display = 'block';
+                        document.getElementById('markPaid').onclick = () => markAsPaid(billName);
+                        // Add download for current single bill
+                        addDownloadButton({ name: billName, entries, total });
+                    }).catch(err => {
+                        console.error('Error generating bill:', err);
+                        alert('Oops, error generating bill! Check console.');
                     });
-                    document.getElementById('billForName').textContent = billName;
-                    document.getElementById('totalAmount').textContent = total.toFixed(2);
-                    document.getElementById('billOutput').style.display = 'block';
-                }).catch(err => console.error('Error generating bill:', err));
+                }
+            } else {
+                alert('Please select a homie or all!');
             }
         });
+
+        // Mark as Paid: Move to history and reset current meals for the name
+        function markAsPaid(name) {
+            if (confirm(`Yo, mark ${name}'s bill as paid and start fresh?`)) {
+                db.collection('meals').where('name', '==', name).get().then(snapshot => {
+                    if (snapshot.empty) {
+                        alert('No entries to pay for this homie!');
+                        return;
+                    }
+                    const batch = db.batch();
+                    const historyDoc = db.collection('paid_history').doc();
+                    const entries = [];
+                    snapshot.forEach(doc => {
+                        entries.push(doc.data());
+                        batch.delete(doc.ref);
+                    });
+                    const total = entries.reduce((sum, entry) => sum + entry.price, 0);
+                    historyDoc.set({ name, entries, total, paidDate: new Date().toISOString() });
+                    batch.commit().then(() => {
+                        alert('Bill paid and history saved, homie! Starting fresh.');
+                        loadEntries();
+                        populateNameDropdowns();
+                        loadStats();
+                        loadHistory();
+                        document.getElementById('billOutput').style.display = 'none';
+                    }).catch(err => {
+                        console.error('Error marking paid:', err);
+                        alert('Oops, error marking as paid! Check console.');
+                    });
+                }).catch(err => {
+                    console.error('Error fetching for paid:', err);
+                    alert('Oops, error fetching entries for payment! Check console.');
+                });
+            }
+        }
 
         // Initial load
         loadEntries();
         populateNameDropdowns();
+        loadStats();
+        loadHistory();
     </script>
 </body>
 </html>
